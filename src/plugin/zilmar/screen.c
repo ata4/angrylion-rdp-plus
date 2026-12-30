@@ -80,7 +80,7 @@ funcptr IntGetProcAddress(const char* name)
     }
 }
 
-void screen_init(struct n64video_config* config)
+bool screen_init(struct n64video_config* config)
 {
     m_exclusive = config->vi.exclusive;
 
@@ -121,13 +121,13 @@ void screen_init(struct n64video_config* config)
     m_dc = GetDC(gfx.hWnd);
     if (!m_dc) {
         msg_error("Can't get device context.");
-        return;
+        return false;
     }
 
     int32_t win_pf = ChoosePixelFormat(m_dc, &win_pfd);
     if (!win_pf) {
         msg_error("Can't choose pixel format.");
-        return;
+        return false;
     }
     SetPixelFormat(m_dc, win_pf, &win_pfd);
 
@@ -135,7 +135,7 @@ void screen_init(struct n64video_config* config)
     m_glrc = wglCreateContext(m_dc);
     if (!m_glrc || !wglMakeCurrent(m_dc, m_glrc)) {
         msg_error("Can't create OpenGL context.");
-        return;
+        return false;
     }
 
     // load wgl extension
@@ -159,6 +159,7 @@ void screen_init(struct n64video_config* config)
 
     // enable or disable vsync
     wglSwapIntervalEXT(config->vi.vsync ? 1 : 0);
+    return true;
 }
 
 void screen_adjust(int32_t width_out, int32_t height_out, int32_t* width, int32_t* height, int32_t* x, int32_t* y)
